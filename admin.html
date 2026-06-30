@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Allam Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f5;
+  --surface:#ffffff;
+  --border:#e4e4e7;
+  --text:#18181b;
+  --text-soft:#71717a;
+  --accent:#ff5722;
+  --accent-deep:#e64a19;
+  --sidebar-w:240px;
+  --radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;}
+input,select,textarea{font-family:inherit;}
+
+/* LOGIN */
+#login-screen{
+  position:fixed;inset:0;background:#18181b;
+  display:flex;align-items:center;justify-content:center;z-index:9999;
+}
+.login-box{
+  background:#27272a;border:1px solid #3f3f46;border-radius:16px;
+  padding:40px;width:360px;text-align:center;
+}
+.login-logo{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.6rem;color:#fff;margin-bottom:4px;}
+.login-logo span{color:var(--accent);}
+.login-sub{font-size:.85rem;color:#a1a1aa;margin-bottom:28px;}
+.login-box input{
+  width:100%;padding:12px 16px;border-radius:10px;
+  background:#3f3f46;border:1px solid #52525b;color:#fff;
+  font-size:.95rem;margin-bottom:12px;outline:none;
+  transition:border-color .2s;
+}
+.login-box input:focus{border-color:var(--accent);}
+.login-btn{
+  width:100%;padding:13px;border-radius:10px;
+  background:var(--accent);color:#fff;font-size:.95rem;font-weight:600;
+  transition:background .2s;
+}
+.login-btn:hover{background:var(--accent-deep);}
+.login-error{color:#f87171;font-size:.82rem;margin-top:8px;display:none;}
+
+/* LAYOUT */
+#admin-app{display:none;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;right:0;bottom:0;z-index:40;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  font-family:'Poppins',sans-serif;font-weight:800;font-size:1.2rem;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo span{color:var(--accent);}
+.sidebar-sub{font-size:.7rem;font-weight:400;color:var(--text-soft);display:block;margin-top:2px;}
+.nav-section{padding:16px 12px 8px;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-soft);}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  border-radius:9px;font-size:.88rem;font-weight:500;cursor:pointer;
+  transition:background .15s,color .15s;color:var(--text-soft);margin:2px 8px;
+}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:#fff3f0;color:var(--accent);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.logout-btn{
+  width:100%;padding:10px;border-radius:9px;background:var(--bg);
+  color:var(--text-soft);font-size:.85rem;font-weight:500;
+  transition:background .2s,color .2s;
+}
+.logout-btn:hover{background:#fee2e2;color:#dc2626;}
+
+/* MAIN */
+.main{margin-right:var(--sidebar-w);flex:1;padding:28px 32px;}
+.page-section{display:none;}
+.page-section.active{display:block;}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.topbar h1{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.4rem;}
+.topbar-actions{display:flex;gap:10px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.stat-label{font-size:.78rem;color:var(--text-soft);font-weight:500;margin-bottom:8px;}
+.stat-val{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.8rem;line-height:1;}
+.stat-val.accent{color:var(--accent);}
+.stat-change{font-size:.75rem;color:#16a34a;margin-top:6px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:9px;font-size:.85rem;font-weight:600;transition:all .2s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent-deep);}
+.btn-ghost{background:var(--bg);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--text);}
+.btn-danger{background:#fee2e2;color:#dc2626;}
+.btn-danger:hover{background:#fecaca;}
+.btn-sm{padding:7px 13px;font-size:.78rem;}
+
+/* TABLE */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-head h2{font-size:1rem;font-weight:600;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-soft);padding:12px 16px;text-align:right;background:var(--bg);border-bottom:1px solid var(--border);}
+td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:.88rem;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafafa;}
+.product-img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--bg);border:1px solid var(--border);}
+.product-img-placeholder{width:44px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:600;}
+.badge-green{background:#dcfce7;color:#16a34a;}
+.badge-orange{background:#fff3f0;color:var(--accent);}
+.badge-blue{background:#eff6ff;color:#2563eb;}
+.badge-gray{background:var(--bg);color:var(--text-soft);}
+.actions-cell{display:flex;gap:6px;align-items:center;}
+
+/* SEARCH & FILTER BAR */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.search-input{
+  flex:1;min-width:200px;padding:9px 14px;border-radius:9px;
+  border:1px solid var(--border);font-size:.88rem;background:var(--surface);outline:none;
+  transition:border-color .2s;
+}
+.search-input:focus{border-color:var(--accent);}
+.filter-select{
+  padding:9px 14px;border-radius:9px;border:1px solid var(--border);
+  font-size:.85rem;background:var(--surface);outline:none;color:var(--text);
+}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;
+  display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border-radius:16px;width:560px;max-width:95vw;
+  max-height:90vh;overflow-y:auto;
+}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:1.05rem;font-weight:600;}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:1.1rem;color:var(--text-soft);}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* FORM */
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:.82rem;font-weight:600;margin-bottom:7px;color:var(--text);}
+.form-input{
+  width:100%;padding:10px 14px;border-radius:9px;
+  border:1px solid var(--border);font-size:.9rem;outline:none;
+  transition:border-color .2s;background:var(--surface);
+}
+.form-input:focus{border-color:var(--accent);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.upload-area{
+  border:2px dashed var(--border);border-radius:10px;padding:28px;
+  text-align:center;cursor:pointer;transition:border-color .2s;
+  background:var(--bg);
+}
+.upload-area:hover{border-color:var(--accent);}
+.upload-area p{font-size:.85rem;color:var(--text-soft);margin-top:8px;}
+.preview-img{width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:10px;display:none;}
+
+/* VISITORS */
+.visitors-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.visitor-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.visitor-row:last-child{border-bottom:none;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:24px;background:#18181b;color:#fff;
+  padding:12px 20px;border-radius:10px;font-size:.85rem;font-weight:500;
+  z-index:9999;opacity:0;transform:translateY(8px);
+  transition:all .3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* LOADING */
+.loading{text-align:center;padding:48px;color:var(--text-soft);font-size:.9rem;}
+
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .sidebar{width:200px;}
+  .main{margin-right:200px;padding:20px;}
+}
+@media(max-width:600px){
+  .sidebar{display:none;}
+  .main{margin-right:0;padding:16px;}
+  .stats-grid{grid-template-columns:1fr;}
+  table{display:block;overflow-x:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">ALL<span>AM</span></div>
+    <div class="login-sub">لوحة التحكم</div>
+    <input type="password" id="password-input" placeholder="كلمة السر" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="login-btn" onclick="doLogin()">دخول</button>
+    <div class="login-error" id="login-error">كلمة السر غلط</div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ALL<span>AM</span>
+        <span class="sidebar-sub">لوحة التحكم</span>
+      </div>
+
+      <div class="nav-section">الرئيسية</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        الرئيسية
+      </div>
+      <div class="nav-item" onclick="showPage('visitors',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        الزوار
+      </div>
+
+      <div class="nav-section">المنتجات</div>
+      <div class="nav-item" onclick="showPage('tires',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
+        الإطارات
+      </div>
+      <div class="nav-item" onclick="showPage('products',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        منتجات أخرى
+      </div>
+
+      <div class="nav-section">الموقع</div>
+      <div class="nav-item" onclick="showPage('hero',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        الهيرو
+      </div>
+      <div class="nav-item" onclick="showPage('installment',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        التقسيط
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">خروج</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="topbar">
+          <h1>الرئيسية</h1>
+          <div class="topbar-actions">
+            <span id="last-update" style="font-size:.8rem;color:var(--text-soft);align-self:center;"></span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">إجمالي الزوار</div>
+            <div class="stat-val accent" id="stat-visitors">—</div>
+            <div class="stat-change">منذ بداية الموقع</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">زوار اليوم</div>
+            <div class="stat-val" id="stat-today">—</div>
+            <div class="stat-change" style="color:var(--text-soft);">اليوم فقط</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">الإطارات</div>
+            <div class="stat-val" id="stat-tires">—</div>
+            <div class="stat-change" style="color:var(--text-soft);">منتج مضاف</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">منتجات أخرى</div>
+            <div class="stat-val" id="stat-products">—</div>
+            <div class="stat-change" style="color:var(--text-soft);">قسم آخر</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>آخر الإطارات المضافة</h2><a onclick="showPage('tires',document.querySelector('[onclick*=tires]'))"><button class="btn btn-ghost btn-sm">عرض الكل</button></a></div>
+          <div id="recent-tires"><div class="loading">جارى التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- VISITORS -->
+      <div class="page-section" id="page-visitors">
+        <div class="topbar"><h1>الزوار</h1></div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card">
+            <div class="stat-label">إجمالي الزوار</div>
+            <div class="stat-val accent" id="v-total">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">زوار اليوم</div>
+            <div class="stat-val" id="v-today">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">هذا الأسبوع</div>
+            <div class="stat-val" id="v-week">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>سجل الزيارات</h2></div>
+          <div id="visitors-list"><div class="loading">جارى التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- TIRES -->
+      <div class="page-section" id="page-tires">
+        <div class="topbar">
+          <h1>الإطارات</h1>
+          <button class="btn btn-primary" onclick="openModal('tire')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة إطار
+          </button>
+        </div>
+        <div class="filter-bar">
+          <input class="search-input" placeholder="بحث باسم الإطار أو الماركة..." oninput="filterTires(this.value)"/>
+          <select class="filter-select" onchange="filterTiresByCategory(this.value)">
+            <option value="">كل الفئات</option>
+            <option value="All-Season">All-Season</option>
+            <option value="Performance">Performance</option>
+            <option value="SUV">SUV</option>
+            <option value="Budget">Budget</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>قائمة الإطارات</h2>
+            <span id="tires-count" style="font-size:.82rem;color:var(--text-soft);"></span>
+          </div>
+          <div id="tires-table"><div class="loading">جارى التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- OTHER PRODUCTS -->
+      <div class="page-section" id="page-products">
+        <div class="topbar">
+          <h1>منتجات أخرى</h1>
+          <button class="btn btn-primary" onclick="openModal('product')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة منتج
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>المنتجات</h2><span id="products-count" style="font-size:.82rem;color:var(--text-soft);"></span></div>
+          <div id="products-table"><div class="loading">جارى التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- HERO SECTION -->
+      <div class="page-section" id="page-hero">
+        <div class="topbar"><h1>تعديل الهيرو</h1></div>
+        <div class="card" style="padding:24px;">
+          <div class="form-group">
+            <label class="form-label">العنوان السطر الأول</label>
+            <input class="form-input" id="hero-line1" placeholder="Every layer,"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">العنوان السطر الثاني (بالبرتقالي)</label>
+            <input class="form-input" id="hero-line2" placeholder="engineered."/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">النص التوضيحي</label>
+            <textarea class="form-input" id="hero-sub" rows="3" placeholder="From tread to steel belt..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">نص زر الشراء</label>
+            <input class="form-input" id="hero-btn1" placeholder="Shop tires"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">نص الزر الثاني</label>
+            <input class="form-input" id="hero-btn2" placeholder="Explore parts"/>
+          </div>
+          <button class="btn btn-primary" onclick="saveHero()">حفظ التغييرات</button>
+        </div>
+      </div>
+
+      <!-- INSTALLMENT -->
+      <div class="page-section" id="page-installment">
+        <div class="topbar">
+          <h1>شركاء التقسيط</h1>
+          <button class="btn btn-primary" onclick="openModal('partner')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            إضافة شريك
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>الشركاء الحاليين</h2></div>
+          <div id="partners-table"><div class="loading">جارى التحميل...</div></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TIRE MODAL -->
+<div class="modal-overlay" id="modal-tire">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="tire-modal-title">إضافة إطار جديد</h3>
+      <button class="modal-close" onclick="closeModal('tire')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tire-edit-id"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الماركة (Brand)</label>
+          <input class="form-input" id="tire-brand" placeholder="Bridgestone"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم الإطار</label>
+          <input class="form-input" id="tire-name" placeholder="Turanza T005"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">المقاس</label>
+          <input class="form-input" id="tire-size" placeholder="205/55 R16"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">السعر (جنيه)</label>
+          <input class="form-input" id="tire-price" type="number" placeholder="2500"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الفئة</label>
+          <select class="form-input" id="tire-category">
+            <option value="All-Season">All-Season</option>
+            <option value="Performance">Performance</option>
+            <option value="SUV">SUV</option>
+            <option value="Budget">Budget</option>
+            <option value="4x4">4×4</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Badge (اختياري)</label>
+          <input class="form-input" id="tire-badge" placeholder="الأكثر مبيعاً"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">التاجات (افصل بفاصلة)</label>
+        <input class="form-input" id="tire-tags" placeholder="سيدان, اقتصادي"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">صورة الإطار</label>
+        <div class="upload-area" onclick="document.getElementById('tire-img-input').click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>اضغط لرفع صورة</p>
+          <img class="preview-img" id="tire-img-preview"/>
+        </div>
+        <input type="file" id="tire-img-input" accept="image/*,video/*" style="display:none" onchange="previewFile(this,'tire-img-preview')"/>
+        <input type="hidden" id="tire-img-url"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('tire')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveTire()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="product-modal-title">إضافة منتج جديد</h3>
+      <button class="modal-close" onclick="closeModal('product')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="product-edit-id"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">اسم المنتج</label>
+          <input class="form-input" id="product-name" placeholder="بطارية"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الفئة</label>
+          <select class="form-input" id="product-category">
+            <option value="batteries">بطاريات</option>
+            <option value="brakes">فرامل وفلاتر</option>
+            <option value="oils">زيوت وسوائل</option>
+            <option value="accessories">إكسسوارات</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">السعر (جنيه)</label>
+          <input class="form-input" id="product-price" type="number" placeholder="500"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Badge (اختياري)</label>
+          <input class="form-input" id="product-badge" placeholder="جديد"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">وصف المنتج</label>
+        <textarea class="form-input" id="product-desc" rows="2" placeholder="وصف قصير..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">صورة / فيديو المنتج</label>
+        <div class="upload-area" onclick="document.getElementById('product-img-input').click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>اضغط لرفع صورة أو فيديو</p>
+          <img class="preview-img" id="product-img-preview"/>
+        </div>
+        <input type="file" id="product-img-input" accept="image/*,video/*" style="display:none" onchange="previewFile(this,'product-img-preview')"/>
+        <input type="hidden" id="product-img-url"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('product')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveProduct()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- PARTNER MODAL -->
+<div class="modal-overlay" id="modal-partner">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>إضافة شريك تقسيط</h3>
+      <button class="modal-close" onclick="closeModal('partner')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="partner-edit-id"/>
+      <div class="form-group">
+        <label class="form-label">اسم الشريك</label>
+        <input class="form-input" id="partner-name" placeholder="Value"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">شعار الشريك</label>
+        <div class="upload-area" onclick="document.getElementById('partner-img-input').click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>اضغط لرفع الشعار</p>
+          <img class="preview-img" id="partner-img-preview"/>
+        </div>
+        <input type="file" id="partner-img-input" accept="image/*" style="display:none" onchange="previewFile(this,'partner-img-preview')"/>
+        <input type="hidden" id="partner-img-url"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('partner')">إلغاء</button>
+      <button class="btn btn-primary" onclick="savePartner()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc, onSnapshot, query, orderBy, serverTimestamp, increment } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4FKP21aG05HVGi3g4GVfMNwJOxrLp61M",
+  authDomain: "allam-tires.firebaseapp.com",
+  projectId: "allam-tires",
+  storageBucket: "allam-tires.firebasestorage.app",
+  messagingSenderId: "393926449110",
+  appId: "1:393926449110:web:3c145f72dab068e8eff677",
+  measurementId: "G-RS81DK7WF7"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window._db = db;
+window._firebase = { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc, setDoc, onSnapshot, query, orderBy, serverTimestamp, increment };
+
+const CLOUDINARY_CLOUD = 'dscuhwbtj';
+const CLOUDINARY_PRESET = 'allam_uploads';
+
+// ---- UPLOAD TO CLOUDINARY ----
+window.uploadToCloudinary = async function(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', CLOUDINARY_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, {method:'POST',body:fd});
+  const data = await res.json();
+  return data.secure_url;
+};
+
+// ---- VISITORS ----
+async function recordVisit() {
+  const today = new Date().toISOString().split('T')[0];
+  const ref = doc(db, 'visitors', 'stats');
+  try {
+    await setDoc(ref, {
+      total: increment(1),
+      [`days.${today}`]: increment(1)
+    }, {merge: true});
+  } catch(e){}
+}
+
+window.loadVisitorStats = async function() {
+  try {
+    const ref = doc(db, 'visitors', 'stats');
+    const snap = await getDoc(ref);
+    if(snap.exists()) {
+      const data = snap.data();
+      const total = data.total || 0;
+      const today = new Date().toISOString().split('T')[0];
+      const todayCount = (data.days && data.days[today]) || 0;
+      const week = Object.entries(data.days||{})
+        .filter(([d])=>{ const diff=(new Date()-new Date(d))/(1000*60*60*24); return diff<=7; })
+        .reduce((s,[,v])=>s+v,0);
+      document.getElementById('stat-visitors').textContent = total.toLocaleString();
+      document.getElementById('stat-today').textContent = todayCount.toLocaleString();
+      document.getElementById('v-total').textContent = total.toLocaleString();
+      document.getElementById('v-today').textContent = todayCount.toLocaleString();
+      document.getElementById('v-week').textContent = week.toLocaleString();
+      const list = document.getElementById('visitors-list');
+      const rows = Object.entries(data.days||{}).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);
+      list.innerHTML = `<table><thead><tr><th>التاريخ</th><th>الزيارات</th></tr></thead><tbody>${rows.map(([d,v])=>`<tr><td>${d}</td><td><span class="badge badge-orange">${v}</span></td></tr>`).join('')}</tbody></table>`;
+    }
+  } catch(e){ console.log(e); }
+};
+
+// ---- TIRES ----
+let allTires = [];
+window.loadTires = async function() {
+  try {
+    const snap = await getDocs(collection(db,'tires'));
+    allTires = snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('stat-tires').textContent = allTires.length;
+    renderTires(allTires);
+    renderRecentTires(allTires.slice(0,5));
+  } catch(e){ console.log(e); }
+};
+
+function renderTires(list) {
+  document.getElementById('tires-count').textContent = `${list.length} إطار`;
+  const el = document.getElementById('tires-table');
+  if(!list.length){ el.innerHTML='<div class="loading">لا توجد إطارات بعد</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>الصورة</th><th>الماركة</th><th>الاسم</th><th>المقاس</th><th>الفئة</th><th>السعر</th><th>Badge</th><th>إجراءات</th></tr></thead><tbody>${list.map(t=>`
+    <tr>
+      <td>${t.imgUrl?`<img class="product-img" src="${t.imgUrl}">`:`<div class="product-img-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div>`}</td>
+      <td><strong>${t.brand||''}</strong></td>
+      <td>${t.name||''}</td>
+      <td><code style="font-size:.78rem;background:var(--bg);padding:2px 6px;border-radius:4px;">${t.size||''}</code></td>
+      <td><span class="badge badge-blue">${t.category||''}</span></td>
+      <td><strong>${t.price?Number(t.price).toLocaleString()+' جنيه':''}</strong></td>
+      <td>${t.badge?`<span class="badge badge-orange">${t.badge}</span>`:'-'}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-ghost btn-sm" onclick="editTire('${t.id}')">تعديل</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTire('${t.id}')">حذف</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function renderRecentTires(list) {
+  const el = document.getElementById('recent-tires');
+  if(!list.length){ el.innerHTML='<div class="loading">لا توجد إطارات بعد</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>الصورة</th><th>الماركة</th><th>الاسم</th><th>السعر</th><th>الفئة</th></tr></thead><tbody>${list.map(t=>`
+    <tr>
+      <td>${t.imgUrl?`<img class="product-img" src="${t.imgUrl}">`:`<div class="product-img-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div>`}</td>
+      <td><strong>${t.brand||''}</strong></td><td>${t.name||''}</td>
+      <td>${t.price?Number(t.price).toLocaleString()+' جنيه':''}</td>
+      <td><span class="badge badge-blue">${t.category||''}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+window.filterTires = function(q) {
+  const filtered = allTires.filter(t=>(t.brand+t.name+t.size).toLowerCase().includes(q.toLowerCase()));
+  renderTires(filtered);
+};
+window.filterTiresByCategory = function(cat) {
+  const filtered = cat ? allTires.filter(t=>t.category===cat) : allTires;
+  renderTires(filtered);
+};
+
+window.editTire = async function(id) {
+  const t = allTires.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById('tire-edit-id').value = id;
+  document.getElementById('tire-modal-title').textContent = 'تعديل الإطار';
+  document.getElementById('tire-brand').value = t.brand||'';
+  document.getElementById('tire-name').value = t.name||'';
+  document.getElementById('tire-size').value = t.size||'';
+  document.getElementById('tire-price').value = t.price||'';
+  document.getElementById('tire-category').value = t.category||'All-Season';
+  document.getElementById('tire-badge').value = t.badge||'';
+  document.getElementById('tire-tags').value = (t.tags||[]).join(', ');
+  document.getElementById('tire-img-url').value = t.imgUrl||'';
+  if(t.imgUrl){ const p=document.getElementById('tire-img-preview'); p.src=t.imgUrl; p.style.display='block'; }
+  openModal('tire');
+};
+
+window.deleteTire = async function(id) {
+  if(!confirm('مسح الإطار ده؟')) return;
+  await deleteDoc(doc(db,'tires',id));
+  showToast('تم الحذف');
+  loadTires();
+};
+
+window.saveTire = async function() {
+  const editId = document.getElementById('tire-edit-id').value;
+  const file = document.getElementById('tire-img-input').files[0];
+  let imgUrl = document.getElementById('tire-img-url').value;
+  if(file){ showToast('جارى رفع الصورة...'); imgUrl = await uploadToCloudinary(file); }
+  const data = {
+    brand: document.getElementById('tire-brand').value,
+    name: document.getElementById('tire-name').value,
+    size: document.getElementById('tire-size').value,
+    price: document.getElementById('tire-price').value,
+    category: document.getElementById('tire-category').value,
+    badge: document.getElementById('tire-badge').value,
+    tags: document.getElementById('tire-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    imgUrl,
+    updatedAt: serverTimestamp()
+  };
+  if(editId) { await updateDoc(doc(db,'tires',editId),data); showToast('تم التعديل ✓'); }
+  else { await addDoc(collection(db,'tires'),{...data, createdAt:serverTimestamp()}); showToast('تمت الإضافة ✓'); }
+  closeModal('tire');
+  loadTires();
+};
+
+// ---- PRODUCTS ----
+let allProducts = [];
+window.loadProducts = async function() {
+  try {
+    const snap = await getDocs(collection(db,'products'));
+    allProducts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('stat-products').textContent = allProducts.length;
+    renderProducts(allProducts);
+  } catch(e){ console.log(e); }
+};
+
+function renderProducts(list) {
+  document.getElementById('products-count').textContent = `${list.length} منتج`;
+  const el = document.getElementById('products-table');
+  if(!list.length){ el.innerHTML='<div class="loading">لا توجد منتجات بعد</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>الصورة</th><th>الاسم</th><th>الفئة</th><th>السعر</th><th>Badge</th><th>إجراءات</th></tr></thead><tbody>${list.map(p=>`
+    <tr>
+      <td>${p.imgUrl?`<img class="product-img" src="${p.imgUrl}">`:`<div class="product-img-placeholder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>`}</td>
+      <td><strong>${p.name||''}</strong>${p.desc?`<div style="font-size:.78rem;color:var(--text-soft);margin-top:2px;">${p.desc}</div>`:''}</td>
+      <td><span class="badge badge-green">${p.category||''}</span></td>
+      <td>${p.price?Number(p.price).toLocaleString()+' جنيه':''}</td>
+      <td>${p.badge?`<span class="badge badge-orange">${p.badge}</span>`:'-'}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-ghost btn-sm" onclick="editProduct('${p.id}')">تعديل</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">حذف</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+window.editProduct = async function(id) {
+  const p = allProducts.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('product-edit-id').value = id;
+  document.getElementById('product-modal-title').textContent = 'تعديل المنتج';
+  document.getElementById('product-name').value = p.name||'';
+  document.getElementById('product-category').value = p.category||'batteries';
+  document.getElementById('product-price').value = p.price||'';
+  document.getElementById('product-badge').value = p.badge||'';
+  document.getElementById('product-desc').value = p.desc||'';
+  document.getElementById('product-img-url').value = p.imgUrl||'';
+  if(p.imgUrl){ const pr=document.getElementById('product-img-preview'); pr.src=p.imgUrl; pr.style.display='block'; }
+  openModal('product');
+};
+
+window.deleteProduct = async function(id) {
+  if(!confirm('مسح المنتج ده؟')) return;
+  await deleteDoc(doc(db,'products',id));
+  showToast('تم الحذف');
+  loadProducts();
+};
+
+window.saveProduct = async function() {
+  const editId = document.getElementById('product-edit-id').value;
+  const file = document.getElementById('product-img-input').files[0];
+  let imgUrl = document.getElementById('product-img-url').value;
+  if(file){ showToast('جارى رفع الملف...'); imgUrl = await uploadToCloudinary(file); }
+  const data = {
+    name: document.getElementById('product-name').value,
+    category: document.getElementById('product-category').value,
+    price: document.getElementById('product-price').value,
+    badge: document.getElementById('product-badge').value,
+    desc: document.getElementById('product-desc').value,
+    imgUrl,
+    updatedAt: serverTimestamp()
+  };
+  if(editId) { await updateDoc(doc(db,'products',editId),data); showToast('تم التعديل ✓'); }
+  else { await addDoc(collection(db,'products'),{...data,createdAt:serverTimestamp()}); showToast('تمت الإضافة ✓'); }
+  closeModal('product');
+  loadProducts();
+};
+
+// ---- HERO ----
+window.loadHero = async function() {
+  try {
+    const snap = await getDoc(doc(db,'settings','hero'));
+    if(snap.exists()){
+      const d = snap.data();
+      document.getElementById('hero-line1').value = d.line1||'';
+      document.getElementById('hero-line2').value = d.line2||'';
+      document.getElementById('hero-sub').value = d.sub||'';
+      document.getElementById('hero-btn1').value = d.btn1||'';
+      document.getElementById('hero-btn2').value = d.btn2||'';
+    }
+  } catch(e){}
+};
+
+window.saveHero = async function() {
+  await setDoc(doc(db,'settings','hero'),{
+    line1: document.getElementById('hero-line1').value,
+    line2: document.getElementById('hero-line2').value,
+    sub: document.getElementById('hero-sub').value,
+    btn1: document.getElementById('hero-btn1').value,
+    btn2: document.getElementById('hero-btn2').value,
+  });
+  showToast('تم حفظ الهيرو ✓');
+};
+
+// ---- PARTNERS ----
+let allPartners = [];
+window.loadPartners = async function() {
+  try {
+    const snap = await getDocs(collection(db,'partners'));
+    allPartners = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const el = document.getElementById('partners-table');
+    if(!allPartners.length){ el.innerHTML='<div class="loading">لا يوجد شركاء بعد</div>'; return; }
+    el.innerHTML = `<table><thead><tr><th>الشعار</th><th>الاسم</th><th>إجراءات</th></tr></thead><tbody>${allPartners.map(p=>`
+      <tr>
+        <td>${p.imgUrl?`<img class="product-img" src="${p.imgUrl}" style="border-radius:6px;">`:'—'}</td>
+        <td><strong>${p.name||''}</strong></td>
+        <td><div class="actions-cell">
+          <button class="btn btn-danger btn-sm" onclick="deletePartner('${p.id}')">حذف</button>
+        </div></td>
+      </tr>`).join('')}</tbody></table>`;
+  } catch(e){}
+};
+
+window.savePartner = async function() {
+  const file = document.getElementById('partner-img-input').files[0];
+  let imgUrl = document.getElementById('partner-img-url').value;
+  if(file){ showToast('جارى رفع الشعار...'); imgUrl = await uploadToCloudinary(file); }
+  await addDoc(collection(db,'partners'),{
+    name: document.getElementById('partner-name').value,
+    imgUrl,
+    createdAt: serverTimestamp()
+  });
+  showToast('تمت الإضافة ✓');
+  closeModal('partner');
+  loadPartners();
+};
+
+window.deletePartner = async function(id) {
+  if(!confirm('مسح الشريك ده؟')) return;
+  await deleteDoc(doc(db,'partners',id));
+  showToast('تم الحذف');
+  loadPartners();
+};
+
+// ---- INIT ----
+window._initAdmin = async function() {
+  loadTires();
+  loadProducts();
+  loadVisitorStats();
+  loadHero();
+  loadPartners();
+  document.getElementById('last-update').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG');
+};
+
+</script>
+
+<script>
+// LOGIN
+const PASS = 'Allam012';
+function doLogin(){
+  const val = document.getElementById('password-input').value;
+  if(val === PASS){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-app').style.display='block';
+    setTimeout(()=>window._initAdmin(), 500);
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('password-input').value='';
+  }
+}
+function doLogout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('admin-app').style.display='none';
+}
+
+// NAV
+function showPage(id, el){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+// MODAL
+function openModal(type){
+  if(type==='tire'){
+    document.getElementById('tire-edit-id').value='';
+    document.getElementById('tire-modal-title').textContent='إضافة إطار جديد';
+    document.getElementById('tire-img-preview').style.display='none';
+    document.getElementById('tire-img-input').value='';
+    document.getElementById('tire-img-url').value='';
+  }
+  if(type==='product'){
+    document.getElementById('product-edit-id').value='';
+    document.getElementById('product-modal-title').textContent='إضافة منتج جديد';
+    document.getElementById('product-img-preview').style.display='none';
+    document.getElementById('product-img-input').value='';
+    document.getElementById('product-img-url').value='';
+  }
+  if(type==='partner'){
+    document.getElementById('partner-edit-id').value='';
+    document.getElementById('partner-img-preview').style.display='none';
+    document.getElementById('partner-img-input').value='';
+    document.getElementById('partner-img-url').value='';
+    document.getElementById('partner-name').value='';
+  }
+  document.getElementById('modal-'+type).classList.add('open');
+}
+function closeModal(type){
+  document.getElementById('modal-'+type).classList.remove('open');
+}
+
+// FILE PREVIEW
+function previewFile(input, previewId){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+// TOAST
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

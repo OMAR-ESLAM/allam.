@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Allam — Performance Tires &amp; Car Parts</title>
+<meta name="description" content="Allam — performance tires, batteries, brakes, oils and accessories, engineered for the road ahead." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f8f9fa;
+    --surface:#ffffff;
+    --glass:rgba(255,255,255,0.7);
+    --border:rgba(26,26,26,0.08);
+    --border-strong:rgba(26,26,26,0.16);
+    --text:#1a1a1a;
+    --text-soft:rgba(26,26,26,0.62);
+    --accent:#ff5722;
+    --accent-deep:#ff4500;
+    --divider:#ececec;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --container:1240px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img,canvas{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;border:none;background:none;cursor:pointer;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+
+  .container{max-width:var(--container);margin:0 auto;padding:0 32px;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    padding:24px 0;
+    transition:background .35s ease, border-color .35s ease, padding .35s ease;
+  }
+  .nav.scrolled{
+    background:rgba(248,249,250,0.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:14px 0;
+  }
+  .nav .container{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:.04em;}
+  .logo span{color:var(--accent);}
+  .nav-links{display:flex;gap:36px;font-size:.92rem;font-weight:500;}
+  .nav-links a{opacity:.78;transition:opacity .2s;}
+  .nav-links a:hover{opacity:1;}
+  .nav-actions{display:flex;align-items:center;gap:20px;}
+  @media (max-width:760px){ .nav-links{display:none;} }
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 28px;border-radius:var(--radius-md);
+    font-weight:600;font-size:.95rem;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px -8px rgba(255,87,34,.55);}
+  .btn-primary:hover{background:var(--accent-deep);transform:translateY(-2px);box-shadow:0 14px 30px -8px rgba(255,69,0,.6);}
+  .btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--border-strong);}
+  .btn-secondary:hover{border-color:var(--text);transform:translateY(-2px);}
+  .btn-small{padding:9px 16px;font-size:.82rem;border-radius:10px;}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;height:100vh;padding-top:80px;}
+  .hero::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 85% 30%, rgba(255,87,34,0.07) 0%, transparent 35%),
+    radial-gradient(circle at 85% 30%, rgba(255,87,34,0.04) 0%, transparent 55%),
+    radial-gradient(circle at 70% 90%, rgba(26,26,26,0.03) 0%, transparent 30%);
+}
+  .hero-sticky{
+    position:sticky;top:0;height:100vh;overflow:hidden;
+    display:flex;align-items:center;
+  }
+  .hero-shadow-blob{
+    position:absolute;left:50%;top:55%;width:560px;height:170px;
+    background:radial-gradient(ellipse at center, rgba(26,26,26,.16), transparent 72%);
+    filter:blur(4px);
+    transform:translate(-50%,-50%);
+    z-index:1;
+  }
+  #tire-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;}
+  /* tyre 360 */
+  .tyre-wrap{
+    position:absolute;z-index:2;
+    right:6vw;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+  }
+  #tyre-c{cursor:grab;display:block;border-radius:50%;}
+  #tyre-c{max-width:100%;height:auto;}
+  #tyre-c:active{cursor:grabbing;}
+  .tyre-controls{display:flex;gap:12px;align-items:center;}
+  .t-btn{
+    background:rgba(26,26,26,.07);border:1.5px solid rgba(26,26,26,.13);
+    color:var(--text-soft);padding:7px 15px;font-size:.74rem;letter-spacing:.12em;
+    text-transform:uppercase;cursor:pointer;border-radius:8px;
+    font-family:'Inter',sans-serif;font-weight:600;transition:all .2s;
+  }
+  .t-btn:hover{border-color:var(--accent);color:var(--text);}
+  .t-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .t-angle{
+    font-family:'Poppins',sans-serif;font-weight:700;font-size:1.3rem;
+    color:var(--accent);min-width:54px;text-align:center;
+  }
+  .t-angle span{font-size:.72rem;color:var(--text-soft);margin-left:1px;}
+  @media(max-width:900px){
+    .tyre-wrap{position:relative;right:auto;top:auto;transform:none;margin:0 auto;}
+    .hero-content{padding-top:0;text-align:center;max-width:100%;padding-left:6vw;padding-right:6vw;}
+    .hero-sticky{flex-direction:column;justify-content:center;gap:32px;}
+  }
+  @media(max-width:760px){
+    .tyre-wrap{position:relative;right:auto;top:auto;transform:none;margin:0 auto 28px;}
+    .hero-sticky{flex-direction:column;justify-content:flex-end;padding-bottom:60px;}
+    .hero-content{padding-left:6vw;padding-right:6vw;max-width:100%;padding-top:0;}
+  }
+  .hero-content{position:relative;z-index:3;max-width:560px;padding-left:8vw;}
+  .eyebrow{
+    display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+  }
+  .hero-title{
+    font-family:'Poppins',sans-serif;font-weight:800;
+    font-size:clamp(2.5rem,5.4vw,4.5rem);line-height:1.04;letter-spacing:-.01em;
+  }
+  .hero-title .accent{color:var(--accent);}
+  .hero-sub{margin-top:22px;font-size:1.08rem;line-height:1.65;color:var(--text-soft);max-width:420px;}
+  .hero-cta-row{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap;}
+
+  .hero-labels{
+    position:absolute;z-index:3;right:6vw;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:28px;text-align:right;
+  }
+  .hero-label{
+    display:flex;align-items:center;justify-content:flex-end;gap:10px;
+    font-size:.86rem;font-weight:500;color:var(--text-soft);
+    opacity:0;transition:opacity .1s linear;
+  }
+  .hero-label .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+
+  .scroll-hint{
+    position:absolute;bottom:38px;left:50%;transform:translateX(-50%);z-index:3;
+    font-size:.8rem;color:var(--text-soft);display:flex;align-items:center;gap:6px;
+    transition:opacity .4s ease;
+  }
+  .scroll-hint .arrow{display:inline-block;animation:bob 1.6s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
+
+  @media (max-width:760px){
+    .hero-content{padding-left:6vw;padding-right:6vw;max-width:100%;}
+    .hero-labels{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .scroll-hint .arrow{animation:none;}
+  }
+
+  /* ---------- TAQSEET (INSTALLMENT) ---------- */
+  .taqseet-section{
+    padding:80px 0;
+    background:#fff;
+    border-top:1px solid var(--divider);
+    border-bottom:1px solid var(--divider);
+    overflow:hidden;
+  }
+  .taqseet-head{text-align:center;margin-bottom:48px;}
+  .taqseet-head h2{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(1.6rem,3vw,2.3rem);margin-top:10px;}
+  .taqseet-head p{margin-top:10px;color:var(--text-soft);font-size:1rem;}
+
+  .marquee-track{position:relative;width:100%;overflow:hidden;}
+  .marquee-track::before,
+  .marquee-track::after{
+    content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none;
+  }
+  .marquee-track::before{left:0;background:linear-gradient(to right,#fff,transparent);}
+  .marquee-track::after{right:0;background:linear-gradient(to left,#fff,transparent);}
+
+  .marquee-inner{
+    display:flex;gap:32px;width:max-content;
+    animation:marquee-scroll 28s linear infinite;
+  }
+  .marquee-track:hover .marquee-inner{animation-play-state:paused;}
+
+  @keyframes marquee-scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  .partner-card{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);
+    padding:20px 32px;min-width:180px;height:110px;
+    transition:border-color .25s, box-shadow .25s, transform .25s;
+    flex-shrink:0;
+  }
+  .partner-card:hover{
+    border-color:var(--accent);
+    box-shadow:0 8px 28px -10px rgba(255,87,34,.22);
+    transform:translateY(-3px);
+  }
+  .partner-card img{
+    width:120px;height:44px;
+    object-fit:contain;object-position:center;
+    filter:grayscale(0);opacity:1;
+    transition:filter .25s, opacity .25s;
+    display:block;flex-shrink:0;
+  }
+  .partner-card:hover img{filter:grayscale(0);opacity:1;}
+  .partner-card .partner-name{
+    font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--text-soft);
+  }
+
+  @media(max-width:760px){
+    .partner-card{min-width:140px;height:90px;padding:16px 20px;}
+    .partner-card img{width:90px;height:34px;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .marquee-inner{animation:none;}
+  }
+
+  /* ---------- BENTO ---------- */
+  .bento-section{padding:140px 0 130px;}
+  .bento-head{max-width:560px;margin-bottom:56px;}
+  .bento-head h2{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(1.9rem,3.4vw,2.7rem);margin-top:14px;}
+  .bento-head p{margin-top:14px;color:var(--text-soft);font-size:1.02rem;max-width:480px;}
+
+  .bento-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    grid-auto-rows:minmax(190px,auto);gap:20px;
+  }
+  .bento-card{
+    position:relative;border-radius:var(--radius-lg);
+    background:var(--glass);border:1px solid var(--border);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:28px;display:flex;flex-direction:column;justify-content:space-between;
+    transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+  }
+  .bento-card:hover{transform:translateY(-4px);box-shadow:0 22px 44px -22px rgba(26,26,26,.18);border-color:var(--border-strong);}
+  .bento-card.featured{grid-column:span 2;grid-row:span 2;}
+  .card-icon{width:42px;height:42px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);}
+  .card-icon svg{width:22px;height:22px;}
+  .bento-card.featured .card-icon{width:54px;height:54px;}
+  .bento-card.featured .card-icon svg{width:27px;height:27px;}
+  .card-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.05rem;margin-top:18px;}
+  .bento-card.featured .card-title{font-size:1.55rem;margin-top:24px;}
+  .card-text{margin-top:8px;font-size:.88rem;color:var(--text-soft);line-height:1.55;}
+  .bento-card.featured .card-text{font-size:.98rem;max-width:300px;}
+  .card-link{margin-top:16px;font-size:.86rem;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:6px;}
+  .card-link svg{width:14px;height:14px;transition:transform .2s ease;}
+  .bento-card:hover .card-link svg{transform:translateX(3px);}
+
+  @media (max-width:980px){
+    .bento-grid{grid-template-columns:repeat(2,1fr);}
+    .bento-card.featured{grid-column:span 2;grid-row:span 1;min-height:260px;}
+  }
+  @media (max-width:560px){
+    .bento-grid{grid-template-columns:1fr;}
+    .bento-card.featured{grid-column:span 1;}
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--divider);padding:64px 0 40px;}
+  .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:48px;}
+  .footer-brand p{color:var(--text-soft);font-size:.92rem;line-height:1.6;max-width:300px;margin-top:14px;}
+  .footer-col h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-soft);margin-bottom:16px;}
+  .footer-col a{display:block;font-size:.93rem;margin-bottom:10px;opacity:.85;transition:opacity .2s, color .2s;}
+  .footer-col a:hover{opacity:1;color:var(--accent);}
+  .footer-bottom{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--divider);
+    display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-soft);flex-wrap:wrap;gap:12px;
+  }
+  @media (max-width:760px){
+    .footer-grid{grid-template-columns:1fr;gap:32px;}
+    .footer-bottom{flex-direction:column;}
+  }
+  .wa-float{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  width:58px;height:58px;border-radius:50%;
+  background:#25D366;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 24px rgba(37,211,102,.45);
+  transition:transform .25s, box-shadow .25s;
+}
+.wa-float:hover{
+  transform:scale(1.1);
+  box-shadow:0 10px 32px rgba(37,211,102,.6);
+}
+</style>
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <div class="container">
+      <div class="logo">ALL<span>AM</span></div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#hero">Tires</a>
+        <a href="#bento">Parts</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#bento" class="btn btn-primary btn-small">Shop now</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-sticky">
+      <div class="hero-content">
+        <span class="eyebrow">Allam Performance Tires</span>
+        <h1 class="hero-title" id="hero-title">Every layer,<br><span class="accent" id="hero-accent">engineered.</span></h1>
+        <p class="hero-sub" id="hero-sub">From tread to steel belt, Allam tires are built for grip, control and the distance ahead — plus everything else your car needs to keep moving.</p>
+        <div class="hero-cta-row">
+          <a href="#bento" class="btn btn-primary">Shop tires</a>
+          <a href="#bento" class="btn btn-secondary">Explore parts</a>
+        </div>
+      </div>
+
+      <div class="tyre-wrap">
+        <canvas id="tyre-c" width="380" height="380" aria-label="Allam tyre 360° interactive viewer — drag to rotate"></canvas>
+        <div class="tyre-controls">
+          <button class="t-btn active" id="btn-auto" onclick="toggleAuto()">Auto spin</button>
+          <button class="t-btn" onclick="setSpeed(0.004,this)">Slow</button>
+          <button class="t-btn" onclick="setSpeed(0.025,this)">Fast</button>
+          <div class="t-angle" id="ang-disp">0<span>°</span></div>
+        </div>
+      </div>
+
+      <div class="scroll-hint" id="scroll-hint">Scroll down <span class="arrow">↓</span></div>
+    </div>
+  </section>
+
+  <section class="taqseet-section" id="taqseet">
+    <div class="container">
+      <div class="taqseet-head">
+        <span class="eyebrow">شركاء التقسيط</span>
+        <h2>اشتري دلوقتي، ادفع براحتك</h2>
+        <p>متعاونين مع أكبر شركات التقسيط في مصر — اختار الخطة اللي تناسبك.</p>
+      </div>
+    </div>
+
+    <div class="marquee-track">
+      <div class="marquee-inner" id="marquee-inner">
+
+        <!-- ======= الشركات (مرتين عشان الـ loop) ======= -->
+
+        <!-- VALUE -->
+        <div class="partner-card">
+          <img src="  valu.png" alt="Value" onerror="this.style.display='none'">
+          <span class="partner-name">Value</span>
+        </div>
+        <!-- سهولة -->
+        <div class="partner-card">
+          <img src="sohola.jpg" onerror="this.style.display='none'">
+          <span class="partner-name">سهولة</span>
+        </div>
+        <!-- Forsa -->
+        <div class="partner-card">
+          <img src="forsa.png" alt="Forsa" onerror="this.style.display='none'">
+          <span class="partner-name">Forsa</span>
+        </div>
+        <!-- Premium Card -->
+        <div class="partner-card">
+          <img src="  premium card.png" alt="Premium Card" onerror="this.style.display='none'">
+          <span class="partner-name">Premium Card</span>
+        </div>
+        <!-- أمان -->
+        <div class="partner-card">
+          <img src="aman.png" onerror="this.style.display='none'">
+          <span class="partner-name">أمان</span>
+        </div>
+        <!-- Mylerz -->
+        <div class="partner-card">
+          <img src="  mylerz.png" alt="Mylerz" onerror="this.style.display='none'">
+          <span class="partner-name">Mylerz</span>
+        </div>
+
+        <!-- نسخة تانية للـ infinite loop -->
+        <div class="partner-card">
+          <img src="  valu.png" alt="Value" onerror="this.style.display='none'">
+          <span class="partner-name">Value</span>
+        </div>
+        <div class="partner-card">
+          <img src="sohola.jpg" onerror="this.style.display='none'">
+          <span class="partner-name">سهولة</span>
+        </div>
+        <div class="partner-card">
+          <img src="forsa.png" onerror="this.style.display='none'">
+          <span class="partner-name">Forsa</span>
+        </div>
+        <div class="partner-card">
+          <img src="  premium card.png" alt="Premium Card" onerror="this.style.display='none'">
+          <span class="partner-name">Premium Card</span>
+        </div>
+        <div class="partner-card">
+          <img src="aman.png" onerror="this.style.display='none'">
+          <span class="partner-name">أمان</span>
+        </div>
+        <div class="partner-card">
+          <img src="  mylerz.png" alt="Mylerz" onerror="this.style.display='none'">
+          <span class="partner-name">Mylerz</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="bento-section" id="bento">
+    <div class="container">
+      <div class="bento-head">
+        <span class="eyebrow">Beyond the tire</span>
+        <h2>Everything your car needs,<br>in one place.</h2>
+        <p>Tires are where we started. Here's the rest of what keeps your car running.</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card featured" style="background:#1a1a1a;border-color:rgba(255,255,255,0.08);justify-content:flex-end;overflow:hidden;">
+  <div style="position:absolute;top:24px;right:28px;font-family:'Poppins',sans-serif;font-size:5rem;font-weight:800;color:rgba(255,255,255,0.05);line-height:1;pointer-events:none;">20+</div>
+  <svg style="position:absolute;right:-30px;top:50%;transform:translateY(-50%);opacity:0.06;pointer-events:none;" width="320" height="320" viewBox="0 0 320 320" fill="none">
+    <circle cx="160" cy="160" r="150" stroke="white" stroke-width="24"/>
+    <circle cx="160" cy="160" r="105" stroke="white" stroke-width="10"/>
+    <circle cx="160" cy="160" r="75" fill="white"/>
+    <circle cx="160" cy="160" r="28" fill="#1a1a1a"/>
+    <circle cx="160" cy="160" r="10" fill="white"/>
+  </svg>
+  <div style="position:absolute;top:28px;left:28px;">
+    <span style="font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff5722;background:rgba(255,87,34,0.15);padding:4px 11px;border-radius:6px;">All Tires</span>
+  </div>
+  <div style="position:relative;z-index:1;">
+    <div class="card-title" style="color:#fff;font-size:1.8rem;">Find the perfect fit</div>
+    <p class="card-text" style="color:rgba(255,255,255,0.5);">From all-season to high-performance — by size, brand or budget.</p>
+    <a href="tires.html" class="card-link" style="margin-top:20px;background:#ff5722;color:#fff;padding:10px 20px;border-radius:9px;display:inline-flex;align-items:center;gap:8px;">Browse tires
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" width="14" height="14"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</div>
+
+        <div class="bento-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="16" height="10" rx="2"/>
+              <line x1="21" y1="10" x2="21" y2="14"/>
+              <line x1="7" y1="10" x2="7" y2="14"/>
+              <line x1="11" y1="10" x2="11" y2="14"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-title">Batteries</div>
+            <p class="card-text">Reliable starting power, tested for every climate.</p>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8"/>
+              <circle cx="12" cy="12" r="1.6"/>
+              <path d="M16.5 8.5 19 6"/>
+              <path d="M19 6h-3v3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-title">Brakes &amp; Filters</div>
+            <p class="card-text">Stop sooner. Breathe cleaner.</p>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c0 0-6.5 8.2-6.5 12.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2 12 2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-title">Oils &amp; Fluids</div>
+            <p class="card-text">Every moving part, protected mile after mile.</p>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M12 2 14 10 22 12 14 14 12 22 10 14 2 12 10 10 Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-title">Accessories</div>
+            <p class="card-text">Mats, covers and the small upgrades that make it yours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">ALL<span>AM</span></div>
+          <p>Tires and car parts engineered for the road ahead. Quality you can feel from the first mile.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="#hero">Tires</a>
+          <a href="#bento">Batteries</a>
+          <a href="#bento">Brakes &amp; Filters</a>
+          <a href="#bento">Accessories</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#about">About Allam</a>
+          <a href="#contact">Contact</a>
+          <a href="#">Store locations</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Allam. All rights reserved.</span>
+        <span>Cairo, Egypt</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function(){
+    "use strict";
+
+    /* ---------- Nav scroll ---------- */
+    var navEl = document.getElementById('nav');
+    function onScrollNav(){
+      if(window.scrollY > 10){ navEl.classList.add('scrolled'); }
+      else{ navEl.classList.remove('scrolled'); }
+    }
+    window.addEventListener('scroll', onScrollNav, { passive:true });
+    onScrollNav();
+
+    /* ---------- Scroll hint ---------- */
+    var scrollHint = document.getElementById('scroll-hint');
+    window.addEventListener('scroll', function(){
+      if(scrollHint) scrollHint.style.opacity = window.scrollY > 40 ? 0 : 1;
+    }, { passive:true });
+
+    /* ========== 2D TYRE VIEWER ========== */
+    var canvas = document.getElementById('tyre-c');
+    var ctx = canvas.getContext('2d');
+    var W = 380, H = 380, cx = 190, cy = 190;
+    var R = 158;
+
+    var angle = 0;
+    var autoSpin = true;
+    var spinSpeed = 0.012;
+    var dragging = false;
+    var lastX = 0;
+    var dragVelocity = 0;
+
+    function drawTyre(a) {
+      ctx.clearRect(0, 0, W, H);
+
+      /* shadow */
+      ctx.save();
+      ctx.translate(cx, cy + R * 0.88);
+      ctx.scale(1, 0.15);
+      var sg = ctx.createRadialGradient(0,0,0,0,0,R*0.8);
+      sg.addColorStop(0,'rgba(0,0,0,0.45)');
+      sg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0,0,R*0.85,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      /* outer tyre */
+      var tg = ctx.createRadialGradient(-R*.22,-R*.28,R*.04,-R*.1,-R*.1,R*1.05);
+      tg.addColorStop(0,'#303030'); tg.addColorStop(.5,'#181818'); tg.addColorStop(1,'#040404');
+      ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2);
+      ctx.fillStyle = tg; ctx.fill();
+
+      /* tread blocks */
+      var nb = 24;
+      for(var i = 0; i < nb; i++){
+        var ba = (i/nb)*Math.PI*2 + a;
+        var bw = (Math.PI*2/nb)*0.7;
+        ctx.save(); ctx.rotate(ba);
+        ctx.beginPath();
+        var r1 = R, r2 = R*.868;
+        ctx.arc(0,0,r1,-bw/2,bw/2);
+        ctx.arc(0,0,r2,bw/2,-bw/2,true);
+        ctx.closePath();
+        var lum = Math.sin(ba*1.5)*0.12+0.5;
+        ctx.fillStyle = 'rgb('+Math.round(32+lum*18)+','+Math.round(32+lum*18)+','+Math.round(32+lum*18)+')';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+        /* inner sub-block */
+        ctx.beginPath();
+        ctx.arc(0,0,R*.862,-bw*.32,bw*.32);
+        ctx.arc(0,0,R*.815,bw*.32,-bw*.32,true);
+        ctx.closePath();
+        ctx.fillStyle = 'rgb('+Math.round(24+lum*12)+','+Math.round(24+lum*12)+','+Math.round(24+lum*12)+')';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* grooves */
+      [.804,.782,.762].forEach(function(r){
+        ctx.beginPath(); ctx.arc(0,0,R*r,0,Math.PI*2);
+        ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+      });
+
+      /* red sidewall stripe — accent color */
+      ctx.beginPath(); ctx.arc(0,0,R*.75,0,Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,87,34,.8)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0,R*.765,0,Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,87,34,.2)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+      /* inner wall */
+      ctx.beginPath(); ctx.arc(0,0,R*.72,0,Math.PI*2);
+      ctx.fillStyle = '#080808'; ctx.fill();
+      ctx.strokeStyle = '#161616'; ctx.lineWidth = 1; ctx.stroke();
+
+      /* sidewall text */
+      ctx.save(); ctx.rotate(a*0.5);
+      ctx.font = 'bold '+Math.round(R*.062)+'px Poppins,sans-serif';
+      ctx.fillStyle = 'rgba(90,90,90,.65)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for(var half = 0; half < 2; half++){
+        ctx.save(); ctx.rotate(half*Math.PI);
+        var txt = 'ALLAM TYRES · EGYPT ·';
+        var chars = txt.split('');
+        var total = Math.PI*.72;
+        chars.forEach(function(ch,j){
+          var ca = -total/2+(j/chars.length)*total;
+          ctx.save(); ctx.rotate(ca);
+          ctx.translate(0,-R*.8);
+          ctx.rotate(Math.PI*.5);
+          ctx.fillText(ch,0,0);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+      ctx.restore();
+
+      /* RIM */
+      var rr = R*.63;
+      var rg = ctx.createRadialGradient(-rr*.28,-rr*.32,rr*.04,-rr*.1,-rr*.1,rr*1.15);
+      rg.addColorStop(0,'#585858'); rg.addColorStop(.3,'#3c3c3c'); rg.addColorStop(.7,'#222'); rg.addColorStop(1,'#0e0e0e');
+      ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2);
+      ctx.fillStyle = rg; ctx.fill();
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0,rr*.96,0,Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 2; ctx.stroke();
+
+      /* 5 spokes */
+      for(var s = 0; s < 5; s++){
+        var sa = (s/5)*Math.PI*2 + a*.28;
+        ctx.save(); ctx.rotate(sa);
+        ctx.beginPath();
+        ctx.moveTo(-rr*.14,rr*.16);
+        ctx.quadraticCurveTo(-rr*.19,rr*.52,-rr*.1,rr*.9);
+        ctx.lineTo(rr*.1,rr*.9);
+        ctx.quadraticCurveTo(rr*.19,rr*.52,rr*.14,rr*.16);
+        ctx.closePath();
+        var spG = ctx.createLinearGradient(-rr*.18,0,rr*.18,0);
+        spG.addColorStop(0,'#3a3a3a'); spG.addColorStop(.35,'#888'); spG.addColorStop(.6,'#6a6a6a'); spG.addColorStop(1,'#282828');
+        ctx.fillStyle = spG; ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-rr*.12,rr*.18);
+        ctx.quadraticCurveTo(-rr*.16,rr*.52,-rr*.09,rr*.88);
+        ctx.strokeStyle = 'rgba(180,180,180,.3)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      }
+
+      /* rim inner */
+      ctx.beginPath(); ctx.arc(0,0,rr*.27,0,Math.PI*2);
+      var ig = ctx.createRadialGradient(-rr*.08,-rr*.1,0,0,0,rr*.3);
+      ig.addColorStop(0,'#484848'); ig.addColorStop(1,'#101010');
+      ctx.fillStyle = ig; ctx.fill();
+      ctx.strokeStyle = '#2e2e2e'; ctx.lineWidth = 1; ctx.stroke();
+
+      /* hub */
+      var hr = rr*.12;
+      var hg = ctx.createRadialGradient(-hr*.35,-hr*.35,0,0,0,hr*1.2);
+      hg.addColorStop(0,'#c8c8c8'); hg.addColorStop(.5,'#787878'); hg.addColorStop(1,'#2a2a2a');
+      ctx.beginPath(); ctx.arc(0,0,hr,0,Math.PI*2);
+      ctx.fillStyle = hg; ctx.fill();
+      ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0,hr*.32,0,Math.PI*2);
+      ctx.fillStyle = '#ff5722'; ctx.fill();
+
+      /* lug nuts */
+      for(var n = 0; n < 5; n++){
+        var na = (n/5)*Math.PI*2 + a*.28;
+        var nx = Math.cos(na)*rr*.46, ny = Math.sin(na)*rr*.46;
+        ctx.beginPath(); ctx.arc(nx,ny,rr*.038,0,Math.PI*2);
+        ctx.fillStyle = '#4a4a4a'; ctx.fill();
+        ctx.strokeStyle = '#777'; ctx.lineWidth = .8; ctx.stroke();
+      }
+
+      /* light flare */
+      ctx.beginPath(); ctx.arc(-R*.5,-R*.52,R*.07,0,Math.PI*2);
+      var fg = ctx.createRadialGradient(-R*.5,-R*.52,0,-R*.5,-R*.52,R*.07);
+      fg.addColorStop(0,'rgba(255,255,255,.14)'); fg.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle = fg; ctx.fill();
+
+      ctx.restore();
+
+      /* angle display */
+      var deg = Math.round(((a % (Math.PI*2)) / (Math.PI*2)) * 360);
+      if(deg < 0) deg += 360;
+      document.getElementById('ang-disp').innerHTML = deg + '<span>°</span>';
+    }
+
+    /* drag — mouse */
+    canvas.addEventListener('mousedown', function(e){
+      dragging = true; lastX = e.clientX; dragVelocity = 0;
+      autoSpin = false;
+      document.getElementById('btn-auto').classList.remove('active');
+    });
+    window.addEventListener('mousemove', function(e){
+      if(!dragging) return;
+      var dx = e.clientX - lastX;
+      dragVelocity = dx * 0.012;
+      angle += dragVelocity;
+      lastX = e.clientX;
+    });
+    window.addEventListener('mouseup', function(){ dragging = false; });
+
+    /* drag — touch */
+    canvas.addEventListener('touchstart', function(e){
+      e.preventDefault(); dragging = true; lastX = e.touches[0].clientX; dragVelocity = 0;
+      autoSpin = false;
+      document.getElementById('btn-auto').classList.remove('active');
+    }, { passive:false });
+    window.addEventListener('touchmove', function(e){
+      if(!dragging) return; e.preventDefault();
+      var dx = e.touches[0].clientX - lastX;
+      dragVelocity = dx * 0.012; angle += dragVelocity; lastX = e.touches[0].clientX;
+    }, { passive:false });
+    window.addEventListener('touchend', function(){ dragging = false; });
+
+    window.toggleAuto = function(){
+      autoSpin = !autoSpin;
+      document.getElementById('btn-auto').classList.toggle('active', autoSpin);
+    };
+    window.setSpeed = function(s, btn){
+      spinSpeed = s; autoSpin = true;
+      document.getElementById('btn-auto').classList.add('active');
+      document.querySelectorAll('.t-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.getElementById('btn-auto').classList.add('active');
+      if(btn) btn.classList.add('active');
+    };
+
+    function loop(){
+      if(!dragging){
+        if(autoSpin) angle += spinSpeed;
+        else { dragVelocity *= 0.94; angle += dragVelocity; }
+      }
+      drawTyre(angle);
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+  })();
+  </script>
+  <!-- WhatsApp Float Button -->
+<a href="https://wa.me/201282522977" target="_blank" rel="noopener" class="wa-float" aria-label="تواصل معنا على واتساب">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="28" height="28">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.558 4.135 1.535 5.879L.057 23.986l6.305-1.654A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.002-1.368l-.36-.214-3.733.979 1.004-3.648-.235-.374A9.818 9.818 0 1 1 12 21.818z"/>
+  </svg>
+</a>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4FKP21aG05HVGi3g4GVfMNwJOxrLp61M",
+  authDomain: "allam-tires.firebaseapp.com",
+  projectId: "allam-tires",
+  storageBucket: "allam-tires.firebasestorage.app",
+  messagingSenderId: "393926449110",
+  appId: "1:393926449110:web:3c145f72dab068e8eff677"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadHero() {
+  const snap = await getDoc(doc(db, 'settings', 'hero'));
+  if(!snap.exists()) return;
+  const d = snap.data();
+  if(d.line1) document.getElementById('hero-title').childNodes[0].textContent = d.line1 + ' ';
+  if(d.line2) document.getElementById('hero-accent').textContent = d.line2;
+  if(d.sub) document.getElementById('hero-sub').textContent = d.sub;
+  if(d.btn1) document.querySelector('.btn-primary').textContent = d.btn1;
+  if(d.btn2) document.querySelector('.btn-secondary').textContent = d.btn2;
+}
+
+loadHero();
+</script>
+</body>
+</html>

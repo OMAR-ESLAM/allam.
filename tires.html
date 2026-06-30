@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>الإطارات — Allam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f8f9fa;
+    --surface:#ffffff;
+    --border:rgba(26,26,26,0.08);
+    --border-strong:rgba(26,26,26,0.16);
+    --text:#1a1a1a;
+    --text-soft:rgba(26,26,26,0.55);
+    --accent:#ff5722;
+    --accent-deep:#ff4500;
+    --divider:#ececec;
+    --radius-lg:20px;
+    --radius-md:13px;
+    --container:1240px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;border:none;background:none;cursor:pointer;}
+
+  .container{max-width:var(--container);margin:0 auto;padding:0 24px;}
+
+  /* ---- NAV ---- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(248,249,250,0.85);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:16px 0;
+  }
+  .nav .container{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:.04em;}
+  .logo span{color:var(--accent);}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.88rem;font-weight:600;color:var(--text-soft);
+    transition:color .2s;
+  }
+  .back-btn:hover{color:var(--accent);}
+  .back-btn svg{width:16px;height:16px;}
+
+  /* ---- PAGE HEADER ---- */
+  .page-header{
+    padding:52px 0 36px;
+    border-bottom:1px solid var(--divider);
+    background:var(--surface);
+  }
+  .page-header .eyebrow{
+    display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:12px;
+  }
+  .page-header h1{
+    font-family:'Poppins',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,4vw,3rem);line-height:1.08;
+  }
+  .page-header p{margin-top:10px;color:var(--text-soft);font-size:1rem;max-width:480px;}
+
+  /* ---- FILTERS ---- */
+  .filters-bar{
+    padding:20px 0;
+    background:var(--surface);
+    border-bottom:1px solid var(--divider);
+    position:sticky;top:65px;z-index:40;
+  }
+  .filters-bar .container{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .filter-chip{
+    padding:8px 18px;border-radius:999px;
+    border:1.5px solid var(--border-strong);
+    font-size:.82rem;font-weight:600;color:var(--text-soft);
+    cursor:pointer;transition:all .2s;background:transparent;
+    white-space:nowrap;
+  }
+  .filter-chip:hover{border-color:var(--accent);color:var(--text);}
+  .filter-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .results-count{margin-right:auto;font-size:.84rem;color:var(--text-soft);}
+
+  /* ---- GRID ---- */
+  .tires-section{padding:40px 0 80px;}
+  .tires-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+  }
+
+  /* ---- TIRE CARD ---- */
+  .tire-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    transition:transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+  }
+  .tire-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 20px 48px -16px rgba(26,26,26,.16);
+    border-color:var(--border-strong);
+  }
+  .card-img{
+    background:linear-gradient(135deg,#f0f0f0 0%,#e4e4e4 100%);
+    height:200px;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .card-img .tire-placeholder{
+    width:130px;height:130px;
+  }
+  .card-badge{
+    position:absolute;top:12px;right:12px;
+    background:var(--accent);color:#fff;
+    font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 10px;border-radius:6px;
+  }
+  .card-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1;}
+  .card-brand{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);}
+  .card-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:1rem;line-height:1.3;}
+  .card-size{font-size:.82rem;color:var(--text-soft);font-weight:500;}
+  .card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+  .card-tag{
+    font-size:.7rem;font-weight:600;padding:3px 9px;border-radius:5px;
+    background:var(--bg);border:1px solid var(--border);color:var(--text-soft);
+  }
+  .card-footer{
+    margin-top:auto;padding-top:14px;
+    border-top:1px solid var(--divider);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .card-price{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.1rem;}
+  .card-price span{font-size:.75rem;font-weight:500;color:var(--text-soft);}
+  .card-btn{
+    background:var(--accent);color:#fff;
+    padding:9px 16px;border-radius:9px;
+    font-size:.8rem;font-weight:700;
+    transition:background .2s, transform .2s;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .card-btn:hover{background:var(--accent-deep);transform:scale(1.04);}
+
+  /* ---- RESPONSIVE ---- */
+  @media(max-width:1100px){.tires-grid{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:760px){
+    .tires-grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+    .card-img{height:160px;}
+    .card-img .tire-placeholder{width:100px;height:100px;}
+    .card-body{padding:14px 14px 16px;}
+    .card-name{font-size:.92rem;}
+    .filters-bar{top:57px;}
+  }
+  @media(max-width:420px){
+    .tires-grid{grid-template-columns:1fr;}
+    .card-img{height:180px;}
+  }
+
+  /* ---- WHATSAPP ---- */
+  .wa-float{
+    position:fixed;bottom:28px;left:28px;z-index:999;
+    width:58px;height:58px;border-radius:50%;
+    background:#25D366;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 24px rgba(37,211,102,.45);
+    transition:transform .25s, box-shadow .25s;
+  }
+  .wa-float:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(37,211,102,.6);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="container">
+    <a href="index.html" class="logo">ALL<span>AM</span></a>
+    <a href="index.html" class="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      الرئيسية
+    </a>
+  </div>
+</header>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <span class="eyebrow">كتالوج الإطارات</span>
+    <h1>كل الإطارات</h1>
+    <p>اختار من أوسع تشكيلة إطارات — للسيارة الصغيرة والـ SUV والأداء العالي.</p>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+  <div class="container">
+    <span class="results-count">20 إطار</span>
+    <button class="filter-chip active">الكل</button>
+    <button class="filter-chip">All-Season</button>
+    <button class="filter-chip">Performance</button>
+    <button class="filter-chip">SUV / 4×4</button>
+    <button class="filter-chip">Budget</button>
+  </div>
+</div>
+
+<!-- TIRES GRID -->
+<section class="tires-section">
+  <div class="container">
+    <div class="tires-grid">
+
+      <!-- 1 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/>
+            <circle cx="65" cy="65" r="42" fill="#2a2a2a"/>
+            <circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/>
+            <circle cx="65" cy="65" r="10" fill="#555"/>
+            <circle cx="65" cy="65" r="4" fill="#ff5722"/>
+          </svg>
+          <span class="card-badge">جديد</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Bridgestone</div>
+          <div class="card-name">Turanza T005</div>
+          <div class="card-size">205/55 R16</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span><span class="card-tag">سيدان</span></div>
+          <div class="card-footer">
+            <div class="card-price">٢٬٨٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Michelin</div>
+          <div class="card-name">Pilot Sport 4</div>
+          <div class="card-size">225/45 R17</div>
+          <div class="card-tags"><span class="card-tag">Performance</span><span class="card-tag">رياضي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٤٬٢٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">الأكثر مبيعاً</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Continental</div>
+          <div class="card-name">ContiPremiumContact 6</div>
+          <div class="card-size">195/65 R15</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span><span class="card-tag">اقتصادي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٣٬١٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Pirelli</div>
+          <div class="card-name">Scorpion Verde</div>
+          <div class="card-size">235/60 R18</div>
+          <div class="card-tags"><span class="card-tag">SUV</span><span class="card-tag">4×4</span></div>
+          <div class="card-footer">
+            <div class="card-price">٥٬٥٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">عرض</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Goodyear</div>
+          <div class="card-name">EfficientGrip Performance</div>
+          <div class="card-size">205/60 R16</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span></div>
+          <div class="card-footer">
+            <div class="card-price">٢٬٦٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Dunlop</div>
+          <div class="card-name">Sport Maxx RT2</div>
+          <div class="card-size">245/40 R18</div>
+          <div class="card-tags"><span class="card-tag">Performance</span><span class="card-tag">رياضي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٤٬٨٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Hankook</div>
+          <div class="card-name">Ventus Prime 4</div>
+          <div class="card-size">185/65 R15</div>
+          <div class="card-tags"><span class="card-tag">Budget</span><span class="card-tag">سيدان</span></div>
+          <div class="card-footer">
+            <div class="card-price">١٬٩٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">جديد</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Yokohama</div>
+          <div class="card-name">Advan Sport V105</div>
+          <div class="card-size">255/35 R19</div>
+          <div class="card-tags"><span class="card-tag">Performance</span></div>
+          <div class="card-footer">
+            <div class="card-price">٦٬٢٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Toyo</div>
+          <div class="card-name">Proxes CF2</div>
+          <div class="card-size">215/55 R17</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span><span class="card-tag">سيدان</span></div>
+          <div class="card-footer">
+            <div class="card-price">٣٬٤٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">الأكثر مبيعاً</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Falken</div>
+          <div class="card-name">Ziex ZE914</div>
+          <div class="card-size">225/50 R17</div>
+          <div class="card-tags"><span class="card-tag">Budget</span><span class="card-tag">اقتصادي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٢٬٢٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">BFGoodrich</div>
+          <div class="card-name">All-Terrain T/A KO2</div>
+          <div class="card-size">265/70 R17</div>
+          <div class="card-tags"><span class="card-tag">SUV</span><span class="card-tag">4×4</span></div>
+          <div class="card-footer">
+            <div class="card-price">٧٬٨٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">عرض</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Cooper</div>
+          <div class="card-name">Zeon CS8</div>
+          <div class="card-size">205/55 R16</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span></div>
+          <div class="card-footer">
+            <div class="card-price">٢٬٤٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Nexen</div>
+          <div class="card-name">N'Fera Sport</div>
+          <div class="card-size">235/45 R18</div>
+          <div class="card-tags"><span class="card-tag">Performance</span><span class="card-tag">رياضي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٣٬٩٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Maxxis</div>
+          <div class="card-name">Premitra HP5</div>
+          <div class="card-size">195/55 R15</div>
+          <div class="card-tags"><span class="card-tag">Budget</span><span class="card-tag">اقتصادي</span></div>
+          <div class="card-footer">
+            <div class="card-price">١٬٧٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">جديد</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Kumho</div>
+          <div class="card-name">Ecsta PS71</div>
+          <div class="card-size">245/45 R18</div>
+          <div class="card-tags"><span class="card-tag">Performance</span></div>
+          <div class="card-footer">
+            <div class="card-price">٤٬١٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Nitto</div>
+          <div class="card-name">NT555 G2</div>
+          <div class="card-size">275/35 R20</div>
+          <div class="card-tags"><span class="card-tag">Performance</span><span class="card-tag">رياضي</span></div>
+          <div class="card-footer">
+            <div class="card-price">٧٬٢٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 17 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">الأكثر مبيعاً</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Sailun</div>
+          <div class="card-name">Atrezzo Elite</div>
+          <div class="card-size">185/60 R14</div>
+          <div class="card-tags"><span class="card-tag">Budget</span><span class="card-tag">اقتصادي</span></div>
+          <div class="card-footer">
+            <div class="card-price">١٬٤٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 18 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Vredestein</div>
+          <div class="card-name">Ultrac Vorti</div>
+          <div class="card-size">255/40 R19</div>
+          <div class="card-tags"><span class="card-tag">Performance</span></div>
+          <div class="card-footer">
+            <div class="card-price">٥٬٩٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 19 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+          <span class="card-badge">عرض</span>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">Lassa</div>
+          <div class="card-name">Driveways Sport</div>
+          <div class="card-size">225/45 R17</div>
+          <div class="card-tags"><span class="card-tag">All-Season</span><span class="card-tag">سيدان</span></div>
+          <div class="card-footer">
+            <div class="card-price">٢٬٩٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20 -->
+      <div class="tire-card">
+        <div class="card-img">
+          <svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-brand">General Tire</div>
+          <div class="card-name">Grabber AT3</div>
+          <div class="card-size">245/65 R17</div>
+          <div class="card-tags"><span class="card-tag">SUV</span><span class="card-tag">4×4</span></div>
+          <div class="card-footer">
+            <div class="card-price">٦٬٥٠٠ <span>جنيه</span></div>
+            <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tires-grid -->
+  </div>
+</section>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/201282522977" target="_blank" rel="noopener" class="wa-float" aria-label="تواصل معنا على واتساب">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="28" height="28">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.558 4.135 1.535 5.879L.057 23.986l6.305-1.654A11.954 11.954 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.002-1.368l-.36-.214-3.733.979 1.004-3.648-.235-.374A9.818 9.818 0 1 1 12 21.818z"/>
+  </svg>
+</a>
+
+<script>
+  /* Filter chips */
+  var chips = document.querySelectorAll('.filter-chip');
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+    });
+  });
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4FKP21aG05HVGi3g4GVfMNwJOxrLp61M",
+  authDomain: "allam-tires.firebaseapp.com",
+  projectId: "allam-tires",
+  storageBucket: "allam-tires.firebasestorage.app",
+  messagingSenderId: "393926449110",
+  appId: "1:393926449110:web:3c145f72dab068e8eff677"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadTires() {
+  const snap = await getDocs(collection(db, 'tires'));
+  const tires = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  if(!tires.length) return;
+
+  const grid = document.querySelector('.tires-grid');
+  grid.innerHTML = '';
+
+  tires.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tire-card';
+    card.innerHTML = `
+      <div class="card-img">
+        ${t.imgUrl
+          ? `<img src="${t.imgUrl}" style="width:100%;height:100%;object-fit:cover;">`
+          : `<svg class="tire-placeholder" viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="60" fill="#222" stroke="#333" stroke-width="2"/><circle cx="65" cy="65" r="42" fill="#2a2a2a"/><circle cx="65" cy="65" r="26" fill="#333" stroke="#444" stroke-width="1.5"/><circle cx="65" cy="65" r="10" fill="#555"/><circle cx="65" cy="65" r="4" fill="#ff5722"/></svg>`
+        }
+        ${t.badge ? `<span class="card-badge">${t.badge}</span>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-brand">${t.brand || ''}</div>
+        <div class="card-name">${t.name || ''}</div>
+        <div class="card-size">${t.size || ''}</div>
+        <div class="card-tags">${(t.tags||[]).map(tag=>`<span class="card-tag">${tag}</span>`).join('')}</div>
+        <div class="card-footer">
+          <div class="card-price">${t.price ? Number(t.price).toLocaleString('ar-EG') : ''} <span>جنيه</span></div>
+          <a href="https://wa.me/201282522977" target="_blank" class="card-btn">استفسر</a>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+loadTires();
+</script>
+</body>
+</html>
